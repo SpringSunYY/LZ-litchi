@@ -199,8 +199,8 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 #end
 
     private ${table.className}DO validate${simpleClassName}Exists(${primaryColumn.javaType} id) {
-        ${table.className}DO ${classNameVar} =${classNameVar}Mapper.selectById(id)
-        if ( == null) {
+        ${table.className}DO ${classNameVar} =${classNameVar}Mapper.selectById(id);
+        if (${classNameVar} == null) {
             throw exception(${simpleClassName_underlineCase.toUpperCase()}_NOT_EXISTS);
         }
         return ${classNameVar};
