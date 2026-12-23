@@ -107,4 +107,13 @@ public interface ErrorCodeConstants {
     ErrorCode VECTOR_IMAGE_FILE_PROCESS_FAILED = new ErrorCode(1_001_010_109, "infra.vectorImage.back.file.processFailed", "图片处理失败");
     ErrorCode VECTOR_IMAGE_FILE_EMPTY = new ErrorCode(1_001_010_110, "infra.vectorImage.back.file.empty", "文件为空");
     ErrorCode VECTOR_IMAGE_FEATURE_EXTRACT_FAILED = new ErrorCode(1_001_010_111, "infra.vectorImage.back.feature.extractFailed", "图片特征提取失败");
+
+    // ========== 打印模板 1-001-011-000 ==========
+    ErrorCode PRINT_TEMPLATE_NOT_EXISTS = new ErrorCode(1_001_011_000, "infra.printTemplate.back.notExists", "打印模板不存在");
+    ErrorCode PRINT_TEMPLATE_CODE_DUPLICATE = new ErrorCode(1_001_011_001, "infra.printTemplate.back.codeDuplicate", "模板编码【{}】已存在");
+    ErrorCode PRINT_TEMPLATE_JSON_PARSE_FAIL = new ErrorCode(1_001_011_002, "infra.printTemplate.back.jsonParseFail", "字段【{}】不是合法的 JSON，无法解析");
+    ErrorCode PRINT_TEMPLATE_VERSION_NOT_EXISTS = new ErrorCode(1_001_011_003, "infra.printTemplate.back.versionNotExists", "版本【{}】不存在");
+    // ========== 导入通用错误码（可自行配置国际化） ==========
+    ErrorCode PRINT_TEMPLATE_IMPORT_DATA_EMPTY = new ErrorCode(1_001_011_100, "infra.printTemplate.back.import.dataEmpty", "打印模板导入数据不能为空！");
+
 }

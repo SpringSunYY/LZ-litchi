@@ -30,4 +30,6 @@ public interface DictTypeConstants {
     String SYSTEM_MODULE_TYPE = "system_module_type";//
 
     String INFRA_AREA_LEVEL = "system_area_level"; // 地区层级// 系统模块
+
+    String INFRA_PRINT_TEMPLATE_BIZ_TYPE = "infra_print_template_biz_type";// 打印模板业务类型
 }
