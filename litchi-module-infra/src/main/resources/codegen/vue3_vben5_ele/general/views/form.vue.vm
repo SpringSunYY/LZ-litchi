@@ -25,8 +25,6 @@ import { $t } from '#/locales';
 import { get${simpleClassName}, create${simpleClassName}, update${simpleClassName} } from '#/api/${table.moduleName}/${simpleClassName_strikeCase}';
 
 const emit = defineEmits(['success']);
-#set ($isI18n = $extendConfig.get('isI18n') == '0')
-
 const formRef = ref();
 const formData = ref<Partial<${simpleClassName}Api.${simpleClassName}>>({
 #foreach ($column in $columns)
@@ -45,7 +43,7 @@ const rules = reactive<FormRules>({
       #set($comment=$column.columnComment)
         $column.javaField: [{ required: true, message: $t('formRules.required', [
           #if($isI18n)
-            $t('${i18nModuleType}.${table.businessName}.field.${column.javaField}')
+            $t('${i18nField.get($column.javaField)}')
           #else
             '${comment}'
           #end
@@ -60,14 +58,14 @@ const ${classNameVar}Tree = ref<any[]>([]) // 树形结构
 #if($isI18n)
 const getTitle = computed(() => {
     return formData.value?.id
-        ? $t('ui.actionTitle.edit', [$t('${i18nModuleType}.${table.businessName}.${table.businessName}')])
-        : $t('ui.actionTitle.create', [$t('${i18nModuleType}.${table.businessName}.${table.businessName}')]);
+        ? $t('ui.actionTitle.edit', [$t('${i18nBusinessForm}')])
+        : $t('ui.actionTitle.create', [$t('${i18nBusinessForm}')]);
 });
 #else
 const getTitle = computed(() => {
     return formData.value?.id
-        ? $t('ui.actionTitle.edit', [$t('${i18nModuleType}.${table.businessName}.${table.businessName}')])
-        : $t('ui.actionTitle.create', [$t('${i18nModuleType}.${table.businessName}.${table.businessName}')]);
+        ? $t('ui.actionTitle.edit', [$t('${i18nBusinessForm}')])
+        : $t('ui.actionTitle.create', [$t('${i18nBusinessForm}')]);
 });
 #endif
 
@@ -108,7 +106,7 @@ const get${simpleClassName}Tree = async () => {
   const data = await get${simpleClassName}List({});
   data.unshift({
     id: 0,
-name: #if($isI18n)$t('ui.treeRoot',[$t('${i18nModuleType}.${table.businessName}.field.${treeParentColumn.javaField}')])#else $t('ui.treeRoot',['${treeParentColumn.columnComment}')])#end,
+name: #if($isI18n)$t('ui.treeRoot',[$t('${i18nField.get($treeParentColumn.javaField)}')])#else $t('ui.treeRoot',['${treeParentColumn.columnComment}')])#end,
   });
     ${classNameVar}Tree.value = handleTree(data);
 }
@@ -235,7 +233,7 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
                       default-expand-all
                       :placeholder="$t('ui.placeholder.select', [
                         #if($isI18n)
-                          $t('${i18nModuleType}.${table.businessName}.field.${column.javaField}')
+                          $t('${i18nField.get($column.javaField)}')
                         #else
                           '${comment}'
                         #end
@@ -246,7 +244,7 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
             <el-form-item label="${comment}" prop="${javaField}">
               <el-input v-model="formData.${javaField}" :placeholder="$t('ui.placeholder.input', [
                 #if($isI18n)
-                  $t('${i18nModuleType}.${table.businessName}.field.${column.javaField}')
+                  $t('${i18nField.get($column.javaField)}')
                 #else
                   '${comment}'
                 #end
@@ -268,7 +266,7 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
             <el-form-item label="${comment}" prop="${javaField}">
               <el-select v-model="formData.${javaField}" :placeholder="$t('ui.placeholder.select', [
                 #if($isI18n)
-                  $t('${i18nModuleType}:${simpleClassName_strikeCase}:field:${javaField}')
+                  $t('${i18nField.get($javaField)}')
                 #else
                   '${comment}'
                 #end
@@ -324,7 +322,7 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
                       value-format="x"
                       :placeholder="$t('ui.placeholder.select', [
                         #if($isI18n)
-                          $t('${i18nModuleType}.${table.businessName}.field.${column.javaField}')
+                          $t('${i18nField.get($column.javaField)}')
                         #else
                           '${comment}'
                         #end
@@ -335,7 +333,7 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
             <el-form-item label="${comment}" prop="${javaField}">
               <el-input v-model="formData.${javaField}" type="textarea" :placeholder="$t('ui.placeholder.input', [
                 #if($isI18n)
-                  $t('${i18nModuleType}.${table.businessName}.field.${column.javaField}')
+                  $t('${i18nField.get($column.javaField)}')
                 #else
                   '${comment}'
                 #end
@@ -354,7 +352,7 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
           #set ($subClassNameVar = $subClassNameVars.get($index))
           #set ($subSimpleClassName = $subSimpleClassNames.get($index))
           #set ($subJoinColumn_strikeCase = $subJoinColumn_strikeCases.get($index))
-          <el-tab-pane name="$subClassNameVar" #if($isI18n)label="$t('${subTable.moduleName}.${subTable.businessName}')"#else label="${subTable.classComment}"#end>
+          <el-tab-pane name="$subClassNameVar" #if($isI18n):label="$t('${subI18nBusinessForm}')"#else label="${subTable.classComment}"#end>
             <${subSimpleClassName}Form ref="${subClassNameVar}FormRef" :${subJoinColumn_strikeCase}="formData?.id" />
           </el-tab-pane>
         #end

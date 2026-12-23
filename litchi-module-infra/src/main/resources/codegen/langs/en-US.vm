@@ -1,0 +1,17 @@
+{
+  "${i18nJsonModuleType}": {
+    "${i18nJsonBusinessName}": {
+      "menu": "${businessNameReadable}",
+      "${table.businessName}": "${businessNameReadable}",
+      "list": "${businessNameReadable} list",
+      "field": {
+#foreach ($column in $columns)
+#if ($i18nField.containsKey($column.javaField))
+#set ($fieldLabel = $fieldReadable.get($column.javaField.toString()))
+        "${column.javaField}": "$fieldLabel"#if($foreach.hasNext),#end
+#end
+#end
+      }
+    }
+  }
+}

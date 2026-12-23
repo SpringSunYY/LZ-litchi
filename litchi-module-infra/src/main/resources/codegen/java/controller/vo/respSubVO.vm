@@ -5,6 +5,19 @@ package ${basePackage}.module.${subTable.moduleName}.controller.${sceneEnum.base
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
+## 处理 BigDecimal / LocalDate / LocalDateTime 字段的引入
+#foreach ($column in $subColumns)
+#if (${column.javaType} == "BigDecimal")
+import java.math.BigDecimal;
+#break
+#end
+#end
+#foreach ($column in $subColumns)
+#if (${column.javaType} == "LocalDateTime" || ${column.javaType} == "LocalDate")
+import java.time.${column.javaType};
+#break
+#end
+#end
 
 /**
  * ${subTable.classComment} Response VO

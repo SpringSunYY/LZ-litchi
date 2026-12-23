@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-#set ($isI18n = $extendConfig.get('isI18n') == '0')
-#set ($i18nModuleType = $extendConfig.get('i18nModuleType'))
 import type { ${simpleClassName}Api } from '#/api/${table.moduleName}/${table.businessName}';
 
 import { useVbenModelDrawer } from '@vben/common-ui';
@@ -24,8 +22,8 @@ import { useFormSchema } from '../data';
 const emit = defineEmits(['success']);
 const formData = ref<${simpleClassName}Api.${simpleClassName}>();
 #if($isI18n)
-  const titleEdit = $t('ui.actionTitle.edit', [$t('${i18nModuleType}.${table.businessName}.${table.businessName}')]);
-  const titleCreate = $t('ui.actionTitle.create', [$t('${i18nModuleType}.${table.businessName}.${table.businessName}')]);
+  const titleEdit = $t('ui.actionTitle.edit', [$t('${i18nBusinessForm}')]);
+  const titleCreate = $t('ui.actionTitle.create', [$t('${i18nBusinessForm}')]);
 #else
   const titleEdit = $t('ui.actionTitle.edit', ['${table.classComment}']);
   const titleCreate = $t('ui.actionTitle.create', ['${table.classComment}']);
@@ -151,7 +149,7 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
           #set ($subClassNameVar = $subClassNameVars.get($index))
           #set ($subSimpleClassName = $subSimpleClassNames.get($index))
           #set ($subJoinColumn_strikeCase = $subJoinColumn_strikeCases.get($index))
-          <el-tab-pane name="$subClassNameVar" #if($isI18n)label="$t('${subTable.moduleName}.${subTable.businessName}')"#else label="${subTable.classComment}"#end>
+          <el-tab-pane name="$subClassNameVar" #if($isI18n):label="$t('${subI18nBusinessForm}')"#else label="${subTable.classComment}"#end>
             <${subSimpleClassName}Form ref="${subClassNameVar}FormRef" :${subJoinColumn_strikeCase}="formData?.id" />
           </el-tab-pane>
         #end

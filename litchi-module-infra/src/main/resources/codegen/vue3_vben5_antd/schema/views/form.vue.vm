@@ -19,15 +19,13 @@ import { get${simpleClassName}, create${simpleClassName}, update${simpleClassNam
 
 import { useFormSchema } from '../data';
 
-#set ($isI18n = $extendConfig.get('isI18n') == '0')
-#set ($i18nModuleType = $extendConfig.get('i18nModuleType'))
 const emit = defineEmits(['success']);
 const formData = ref<${simpleClassName}Api.${simpleClassName}>();
 #if($isI18n)
   const getTitle = computed(() => {
     return formData.value?.id
-        ? $t('ui.actionTitle.edit', [$t('${i18nModuleType}.${table.businessName}.${table.businessName}')])
-        : $t('ui.actionTitle.create', [$t('${i18nModuleType}.${table.businessName}.${table.businessName}')]);
+        ? $t('ui.actionTitle.edit', [$t('${i18nBusinessForm}')])
+        : $t('ui.actionTitle.create', [$t('${i18nBusinessForm}')]);
   });
 #else
   const getTitle = computed(() => {
@@ -73,12 +71,17 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
     ## 特殊：主子表专属逻辑
     #if ( $table.templateType == 10 || $table.templateType == 12 )
       #if ( $subTables && $subTables.size() > 0 )
-            const detailValid = ${subClassNameVar}FormRef.value?.validate();
-            if (!detailValid) {
-              subTabsName.value = '${subClassNameVar}';
-              return;
-            }
+        // 校验子表单
+        #foreach ($subTable in $subTables)
+          #set ($index = $foreach.count - 1)
+          #set ($subClassNameVar = $subClassNameVars.get($index))
+          const ${subClassNameVar}Valid = await ${subClassNameVar}FormRef.value?.validate();
+          if (!${subClassNameVar}Valid) {
+            subTabsName.value = '${subClassNameVar}';
+            return;
+          }
         #end
+      #end
     #end
     modalDrawerApi.lock();
     // 提交表单
@@ -145,7 +148,7 @@ const [ModalDrawer, modalDrawerApi] = useVbenModelDrawer({
           #set ($subClassNameVar = $subClassNameVars.get($index))
           #set ($subSimpleClassName = $subSimpleClassNames.get($index))
           #set ($subJoinColumn_strikeCase = $subJoinColumn_strikeCases.get($index))
-          <Tabs.TabPane key="$subClassNameVar" #if($isI18n)tab="$t('${subTable.moduleName}.${subTable.businessName}')"#else tab="${subTable.classComment}"#end force-render>
+          <Tabs.TabPane key="$subClassNameVar" #if($isI18n):tab="$t('${subI18nBusinessForm}')"#else tab="${subTable.classComment}"#end force-render>
             <${subSimpleClassName}Form ref="${subClassNameVar}FormRef" :${subJoinColumn_strikeCase}="formData?.id" />
           </Tabs.TabPane>
         #end

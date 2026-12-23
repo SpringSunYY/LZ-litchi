@@ -43,6 +43,9 @@ public abstract class CodegenEngineAbstractTest extends BaseMockitoUnitTest {
     protected CodegenProperties codegenProperties = new CodegenProperties()
             .setBasePackage("com.lz");
 
+    @Spy
+    protected CodegenI18nKeyBuilder codegenI18nKeyBuilder = new CodegenI18nKeyBuilder();
+
     @BeforeEach
     public void setUp() {
         codegenEngine.setJakartaEnable(true); // 强制使用 jakarta，保证单测可以基于 jakarta 断言

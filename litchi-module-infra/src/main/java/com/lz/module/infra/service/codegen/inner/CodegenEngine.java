@@ -232,6 +232,8 @@ public class CodegenEngine {
 
     @Resource
     private CodegenProperties codegenProperties;
+    @Resource
+    private CodegenI18nKeyBuilder codegenI18nKeyBuilder;
 
     /**
      * 是否使用 jakarta 包，用于解决 Spring Boot 2.X 和 3.X 的兼容性问题
@@ -326,8 +328,13 @@ public class CodegenEngine {
         // 1.2 获得模版
         Map<String, String> templates = getTemplates(table.getFrontType());
         // 1.3 检查是否需要导入功能（isImport 为 1 时关闭）
-        Map<String, Object> extendConfig = table.getExtendConfig();
-        boolean importEnable = !ObjectUtil.equal(MapUtil.getStr(extendConfig, "isImport"), "1");
+        boolean importEnable = ObjectUtil.notEqual(bindingMap.get(CodegenI18nKeyBuilder.IS_IMPORT_ENABLE), Boolean.FALSE);
+        // 1.4 仅开启国际化时，生成前端展示用的 JSON 语言文件
+        if (ObjectUtil.equal(bindingMap.get(CodegenI18nKeyBuilder.IS_I18N), Boolean.TRUE)) {
+            String businessName = table.getBusinessName();
+            templates.put("codegen/langs/zh-CN.vm", "langs/" + businessName + "-zh-CN.json");
+            templates.put("codegen/langs/en-US.vm", "langs/" + businessName + "-en-US.json");
+        }
 
         // 2. 执行生成
         Map<String, String> result = Maps.newLinkedHashMapWithExpectedSize(templates.size()); // 有序
@@ -367,7 +374,11 @@ public class CodegenEngine {
         filePath = formatFilePath(filePath, bindingMap);
         String content = templateEngine.getTemplate(vmPath).render(bindingMap);
         // 格式化代码
-        content = prettyCode(content);
+        if (vmPath.startsWith("codegen/langs/")) {
+            content = cleanJsonTrailingCommas(content);
+        } else {
+            content = prettyCode(content);
+        }
         result.put(filePath, content);
     }
 
@@ -395,6 +406,13 @@ public class CodegenEngine {
         // 逐个生成
         for (int i = 0; i < subTables.size(); i++) {
             bindingMap.put("subIndex", i);
+            bindingMap.put("subI18nBusinessForm", getListValue(bindingMap, "subI18nBusinessForms", i));
+            bindingMap.put("subI18nBusinessMenu", getListValue(bindingMap, "subI18nBusinessMenus", i));
+            bindingMap.put("subI18nBusinessList", getListValue(bindingMap, "subI18nBusinessLists", i));
+            bindingMap.put("subI18nAction", getListValue(bindingMap, "subI18nActions", i));
+            bindingMap.put("subI18nField", getListValue(bindingMap, "subI18nFields", i));
+            bindingMap.put("subI18nErrorBack", getListValue(bindingMap, "subI18nErrorBacks", i));
+            bindingMap.put("subI18nValidation", getListValue(bindingMap, "subI18nValidations", i));
             generateCode(result, vmPath, filePath, bindingMap);
         }
         bindingMap.remove("subIndex");
@@ -436,6 +454,16 @@ public class CodegenEngine {
         return content;
     }
 
+    /**
+     * 清理 JSON 模板渲染后行尾多余的逗号，避免生成非法 JSON。
+     *
+     * @param content 渲染后的 JSON 文本
+     * @return 合法 JSON 文本
+     */
+    private static String cleanJsonTrailingCommas(String content) {
+        return content.replaceAll(",(?=\\s*[}\\]])", "");
+    }
+
     private Map<String, Object> initBindingMap(CodegenTableDO table, List<CodegenColumnDO> columns,
                                                List<CodegenTableDO> subTables, List<List<CodegenColumnDO>> subColumnsList) {
         // 创建 bindingMap
@@ -443,7 +471,10 @@ public class CodegenEngine {
         bindingMap.put("table", table);
         bindingMap.put("columns", columns);
         bindingMap.put("extendConfig", table.getExtendConfig());
-        bindingMap.put("isI18n", ObjectUtil.equal(table.getExtendConfig().get("isI18n"), "0"));
+        // i18n 键名统一由 Java 侧构建，Velocity 模板只引用变量
+        bindingMap.putAll(codegenI18nKeyBuilder.buildTableBindings(table, columns));
+        // 前端展示用语言 JSON 的英文默认值，以及 JSON 顶层嵌套结构参数
+        bindingMap.putAll(codegenI18nKeyBuilder.buildFrontLangBindings(table, columns));
         bindingMap.put("primaryColumn", CollectionUtils.findFirst(columns, CodegenColumnDO::getPrimaryKey)); // 主键字段
         bindingMap.put("sceneEnum", CodegenSceneEnum.valueOf(table.getScene()));
         // className 相关
@@ -485,9 +516,24 @@ public class CodegenEngine {
             List<String> subClassNameVars = new ArrayList<>();
             List<String> simpleClassNameUnderlineCases = new ArrayList<>();
             List<String> subSimpleClassNameStrikeCases = new ArrayList<>();
+            List<String> subI18nBusinessForms = new ArrayList<>();
+            List<String> subI18nBusinessMenus = new ArrayList<>();
+            List<String> subI18nBusinessLists = new ArrayList<>();
+            List<Map<String, String>> subI18nActions = new ArrayList<>();
+            List<Map<String, String>> subI18nFields = new ArrayList<>();
+            List<Map<String, String>> subI18nErrorBacks = new ArrayList<>();
+            List<Map<String, String>> subI18nValidations = new ArrayList<>();
             for (int i = 0; i < subTables.size(); i++) {
                 CodegenTableDO subTable = subTables.get(i);
                 List<CodegenColumnDO> subColumns = subColumnsList.get(i);
+                Map<String, Object> subI18n = codegenI18nKeyBuilder.buildSubTableBindings(subTable, subColumns);
+                subI18nBusinessForms.add((String) subI18n.get("i18nBusinessForm"));
+                subI18nBusinessMenus.add((String) subI18n.get("i18nBusinessMenu"));
+                subI18nBusinessLists.add((String) subI18n.get("i18nBusinessList"));
+                subI18nActions.add(castStringMap(subI18n.get("i18nAction")));
+                subI18nFields.add(castStringMap(subI18n.get("i18nField")));
+                subI18nErrorBacks.add(castStringMap(subI18n.get("i18nErrorBack")));
+                subI18nValidations.add(castStringMap(subI18n.get("i18nValidation")));
                 subPrimaryColumns.add(CollectionUtils.findFirst(subColumns, CodegenColumnDO::getPrimaryKey)); //
                 CodegenColumnDO subColumn = CollectionUtils.findFirst(subColumns, // 关联的字段
                         column -> Objects.equals(column.getId(), subTable.getSubJoinColumnId()));
@@ -507,6 +553,13 @@ public class CodegenEngine {
             bindingMap.put("simpleClassNameUnderlineCases", simpleClassNameUnderlineCases);
             bindingMap.put("subClassNameVars", subClassNameVars);
             bindingMap.put("subSimpleClassName_strikeCases", subSimpleClassNameStrikeCases);
+            bindingMap.put("subI18nBusinessForms", subI18nBusinessForms);
+            bindingMap.put("subI18nBusinessMenus", subI18nBusinessMenus);
+            bindingMap.put("subI18nBusinessLists", subI18nBusinessLists);
+            bindingMap.put("subI18nActions", subI18nActions);
+            bindingMap.put("subI18nFields", subI18nFields);
+            bindingMap.put("subI18nErrorBacks", subI18nErrorBacks);
+            bindingMap.put("subI18nValidations", subI18nValidations);
         }
 
         // 多个 vm 公用的 VO 变量
@@ -531,6 +584,16 @@ public class CodegenEngine {
             bindingMap.put("excelRespVOClass", className + "ExcelRespVO");
         }
         return bindingMap;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Object getListValue(Map<String, Object> bindingMap, String key, int index) {
+        List<Object> list = (List<Object>) bindingMap.get(key);
+        return list == null || index >= list.size() ? new HashMap<>() : list.get(index);
+    }
+
+    private static Map<String, String> castStringMap(Object value) {
+        return value == null ? new HashMap<>() : (Map<String, String>) value;
     }
 
     private Map<String, String> getTemplates(Integer frontType) {

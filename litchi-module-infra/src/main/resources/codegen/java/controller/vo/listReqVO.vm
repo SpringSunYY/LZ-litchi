@@ -6,16 +6,27 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import ${PageParamClassName};
 import com.lz.framework.common.annotation.Sortable;
 import jakarta.validation.constraints.Size;
-/## 处理 LocalDateTime BETWEEN 字段的引入
+## 处理 BigDecimal / LocalDate / LocalDateTime 字段的引入
+#foreach ($column in $columns)
+#if (${column.javaType} == "BigDecimal")
+import java.math.BigDecimal;
+#break
+#end
+#end
+#foreach ($column in $columns)
+#if (${column.javaType} == "LocalDateTime" || ${column.javaType} == "LocalDate")
+import java.time.${column.javaType};
+#break
+#end
+#end
 #foreach ($column in $columns)
 #if (${column.listOperationCondition} == "BETWEEN" && ${column.javaType} == "LocalDateTime")
-import java.time.LocalDateTime;
 import org.springframework.format.annotation.DateTimeFormat;
 import static ${DateUtilsClassName}.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 #break
 #end
 #end
-/## 字段模板
+## 字段模板
 #macro(columnTpl $prefix $prefixStr)
     #if(${column.sortOperation})
     @Sortable(value = "${column.columnName}")

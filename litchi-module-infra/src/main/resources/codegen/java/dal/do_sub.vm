@@ -7,9 +7,13 @@ import java.util.*;
 #foreach ($column in $subColumns)
 #if (${column.javaType} == "BigDecimal")
 import java.math.BigDecimal;
+#break
 #end
-#if (${column.javaType} == "LocalDateTime")
-import java.time.LocalDateTime;
+#end
+#foreach ($column in $subColumns)
+#if (${column.javaType} == "LocalDateTime" || ${column.javaType} == "LocalDate")
+import java.time.${column.javaType};
+#break
 #end
 #end
 import com.baomidou.mybatisplus.annotation.*;

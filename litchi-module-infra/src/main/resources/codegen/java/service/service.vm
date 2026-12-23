@@ -77,7 +77,7 @@ public interface ${table.className}Service {
 #end
 
 ## 导入功能（当 extendConfig.isImport 为 1 时关闭）
-#if ($extendConfig.get('isImport') != '1')
+#if ($isImportEnable)
     /**
      * 导入${table.classComment}
      *

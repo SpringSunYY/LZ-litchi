@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import ${basePackage}.module.${table.moduleName}.controller.${sceneEnum.basePackage}.${table.businessName}.vo.*;
 ## 导入功能专属 VO 导入（位于 controller.vo 包下）
-#if ($extendConfig.get('isImport') != '1')
+#if ($isImportEnable)
 import com.lz.framework.common.util.validation.ValidationUtils;
 #end
 import ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName}.${table.className}DO;
@@ -425,7 +425,7 @@ public class ${table.className}ServiceImpl implements ${table.className}Service 
 #end
 
 ## 导入功能（当 extendConfig.isImport 为 1 时关闭）
-#if ($extendConfig.get('isImport') != '1')
+#if ($isImportEnable)
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ${excelRespVOClass} import${simpleClassName}List(List<${excelReqVOClass}> list) {
